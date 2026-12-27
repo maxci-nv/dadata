@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PL.Dadata.App/PL.Dadata.App.csproj" />
+    <Project Path="src/PL.Dadata.Contracts/PL.Dadata.Contracts.csproj" />
+    <Project Path="src/PL.Dadata.Domain/PL.Dadata.Domain.csproj" />
+    <Project Path="src/PL.Dadata.Infrastructure/PL.Dadata.Infrastructure.csproj" />
+    <Project Path="src/PL.Dadata.Services/PL.Dadata.Services.csproj" />
+  </Folder>
+</Solution>

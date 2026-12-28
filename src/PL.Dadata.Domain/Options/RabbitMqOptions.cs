@@ -1,4 +1,4 @@
-namespace PL.Dadata.App.Messaging;
+namespace PL.Dadata.Domain.Options;
 
 public sealed class RabbitMqOptions
 {

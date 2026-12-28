@@ -1,4 +1,4 @@
-namespace PL.Dadata.Infrastructure.Dadata;
+namespace PL.Dadata.Domain.Options;
 
 public sealed class DadataOptions
 {

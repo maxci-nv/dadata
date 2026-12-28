@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PL.Dadata.Domain.Abstractions;
+using PL.Dadata.Domain.Options;
 using PL.Dadata.Infrastructure.Dadata;
 
 namespace PL.Dadata.Infrastructure;

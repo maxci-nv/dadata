@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using PL.Dadata.Domain.Options;
 
 namespace PL.Dadata.App.Messaging;
 

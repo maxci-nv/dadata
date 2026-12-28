@@ -24,7 +24,21 @@ public sealed class DadataService : IDadataService
         }
 
         _logger.LogInformation("Запрос организации по ИНН {Inn}.", inn);
-        return await _dadataClient.FindOrganizationByInnAsync(inn.Trim(), kpp?.Trim(), cancellationToken);
+        var organization = await _dadataClient.FindOrganizationByInnAsync(inn.Trim(), kpp?.Trim(), cancellationToken);
+
+        if (organization is null)
+        {
+            _logger.LogWarning("Организация по ИНН {Inn} не найдена.", inn);
+            return null;
+        }
+
+        _logger.LogInformation(
+            "Организация найдена: {Name} (ИНН={Inn}, КПП={Kpp}).",
+            organization.Name,
+            organization.Inn,
+            organization.Kpp);
+
+        return organization;
     }
 
     public async Task<Bank?> GetBankByBicAsync(string bic, CancellationToken cancellationToken = default)
@@ -35,7 +49,16 @@ public sealed class DadataService : IDadataService
         }
 
         _logger.LogInformation("Запрос банка по БИК {Bic}.", bic);
-        return await _dadataClient.FindBankByBicAsync(bic.Trim(), cancellationToken);
+        var bank = await _dadataClient.FindBankByBicAsync(bic.Trim(), cancellationToken);
+
+        if (bank is null)
+        {
+            _logger.LogWarning("Банк по БИК {Bic} не найден.", bic);
+            return null;
+        }
+
+        _logger.LogInformation("Банк найден: {Name} (БИК={Bic}).", bank.Name, bank.Bic);
+        return bank;
     }
 
     public async Task<Balance?> GetCurrentBalanceAsync(string accountId, CancellationToken cancellationToken = default)
@@ -46,6 +69,20 @@ public sealed class DadataService : IDadataService
         }
 
         _logger.LogInformation("Запрос текущего баланса по счету {AccountId}.", accountId);
-        return await _dadataClient.GetBalanceAsync(accountId.Trim(), cancellationToken);
+        var balance = await _dadataClient.GetBalanceAsync(accountId.Trim(), cancellationToken);
+
+        if (balance is null)
+        {
+            _logger.LogWarning("Баланс по счету {AccountId} не найден.", accountId);
+            return null;
+        }
+
+        _logger.LogInformation(
+            "Баланс получен: {Amount} {Currency} (счет={AccountId}).",
+            balance.Amount,
+            balance.Currency,
+            balance.AccountId);
+
+        return balance;
     }
 }

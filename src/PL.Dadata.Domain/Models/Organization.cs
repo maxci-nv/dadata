@@ -9,4 +9,5 @@ public sealed class Organization
     public string? FullName { get; init; }
     public string? Address { get; init; }
     public string? Status { get; init; }
+    public OrganizationDocuments? Documents { get; init; }
 }

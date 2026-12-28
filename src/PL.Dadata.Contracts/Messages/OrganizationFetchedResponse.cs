@@ -1,8 +1,8 @@
 using PL.Dadata.Contracts.Messaging;
 
-namespace PL.Dadata.Contracts.Events;
+namespace PL.Dadata.Contracts.Messages;
 
-public sealed record OrganizationFetchedEvent(
+public sealed record OrganizationFetchedResponse(
     Guid MessageId,
     DateTimeOffset CreatedAt,
     string Inn,
@@ -12,4 +12,4 @@ public sealed record OrganizationFetchedEvent(
     string? Address,
     string? Status,
     bool Found,
-    string? Error = null) : IEvent;
+    string? Error = null) : IMessage;

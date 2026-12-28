@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
+using PL.Dadata.Contracts.Messages;
 using PL.Dadata.Domain.Abstractions;
-using PL.Dadata.Domain.Models;
 using PL.Dadata.Services.Abstractions;
 
 namespace PL.Dadata.Services;
@@ -8,15 +8,17 @@ namespace PL.Dadata.Services;
 public sealed class DadataService : IDadataService
 {
     private readonly IDadataClient _dadataClient;
+    private readonly IMessageBus _messageBus;
     private readonly ILogger<DadataService> _logger;
 
-    public DadataService(IDadataClient dadataClient, ILogger<DadataService> logger)
+    public DadataService(IDadataClient dadataClient, IMessageBus messageBus, ILogger<DadataService> logger)
     {
         _dadataClient = dadataClient;
+        _messageBus = messageBus;
         _logger = logger;
     }
 
-    public async Task<Organization?> GetOrganizationByInnAsync(string inn, string? kpp = null, CancellationToken cancellationToken = default)
+    public async Task ProcessOrganizationByInnAsync(string inn, string? kpp = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(inn))
         {
@@ -29,19 +31,29 @@ public sealed class DadataService : IDadataService
         if (organization is null)
         {
             _logger.LogWarning("Организация по ИНН {Inn} не найдена.", inn);
-            return null;
+            await _messageBus.ReplyAsync(new OrganizationNotFoundResponse(
+                MessageId: Guid.NewGuid(),
+                CreatedAt: DateTimeOffset.UtcNow,
+                Inn: inn.Trim(),
+                Kpp: kpp?.Trim(),
+                Reason: "Организация не найдена."), cancellationToken);
+            return;
         }
 
-        _logger.LogInformation(
-            "Организация найдена: {Name} (ИНН={Inn}, КПП={Kpp}).",
-            organization.Name,
-            organization.Inn,
-            organization.Kpp);
-
-        return organization;
+        _logger.LogInformation("Организация найдена: {Name} (ИНН={Inn}, КПП={Kpp}).", organization.Name, organization.Inn, organization.Kpp);
+        await _messageBus.ReplyAsync(new OrganizationFetchedResponse(
+            MessageId: Guid.NewGuid(),
+            CreatedAt: DateTimeOffset.UtcNow,
+            Inn: organization.Inn,
+            Kpp: organization.Kpp,
+            Name: organization.Name,
+            FullName: organization.FullName,
+            Address: organization.Address,
+            Status: organization.Status,
+            Found: true), cancellationToken);
     }
 
-    public async Task<Bank?> GetBankByBicAsync(string bic, CancellationToken cancellationToken = default)
+    public async Task ProcessBankByBicAsync(string bic, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(bic))
         {
@@ -54,14 +66,27 @@ public sealed class DadataService : IDadataService
         if (bank is null)
         {
             _logger.LogWarning("Банк по БИК {Bic} не найден.", bic);
-            return null;
+            await _messageBus.ReplyAsync(new BankNotFoundResponse(
+                MessageId: Guid.NewGuid(),
+                CreatedAt: DateTimeOffset.UtcNow,
+                Bic: bic.Trim(),
+                Reason: "Банк не найден."), cancellationToken);
+            return;
         }
 
         _logger.LogInformation("Банк найден: {Name} (БИК={Bic}).", bank.Name, bank.Bic);
-        return bank;
+        await _messageBus.ReplyAsync(new BankFetchedResponse(
+            MessageId: Guid.NewGuid(),
+            CreatedAt: DateTimeOffset.UtcNow,
+            Bic: bank.Bic,
+            Name: bank.Name,
+            CorrespondentAccount: bank.CorrespondentAccount,
+            Address: bank.Address,
+            Status: bank.Status,
+            Found: true), cancellationToken);
     }
 
-    public async Task<Balance?> GetCurrentBalanceAsync(string accountId, CancellationToken cancellationToken = default)
+    public async Task ProcessBalanceAsync(string accountId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(accountId))
         {
@@ -74,15 +99,22 @@ public sealed class DadataService : IDadataService
         if (balance is null)
         {
             _logger.LogWarning("Баланс по счету {AccountId} не найден.", accountId);
-            return null;
+            await _messageBus.ReplyAsync(new BalanceNotFoundResponse(
+                MessageId: Guid.NewGuid(),
+                CreatedAt: DateTimeOffset.UtcNow,
+                AccountId: accountId.Trim(),
+                Reason: "Баланс не найден."), cancellationToken);
+            return;
         }
 
-        _logger.LogInformation(
-            "Баланс получен: {Amount} {Currency} (счет={AccountId}).",
-            balance.Amount,
-            balance.Currency,
-            balance.AccountId);
-
-        return balance;
+        _logger.LogInformation("Баланс получен: {Amount} {Currency} (счет={AccountId}).", balance.Amount, balance.Currency, balance.AccountId);
+        await _messageBus.ReplyAsync(new BalanceFetchedResponse(
+            MessageId: Guid.NewGuid(),
+            CreatedAt: DateTimeOffset.UtcNow,
+            AccountId: balance.AccountId,
+            Amount: balance.Amount,
+            Currency: balance.Currency,
+            AsOf: balance.AsOf,
+            Found: true), cancellationToken);
     }
 }

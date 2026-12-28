@@ -1,8 +1,8 @@
 using PL.Dadata.Contracts.Messaging;
 
-namespace PL.Dadata.Contracts.Events;
+namespace PL.Dadata.Contracts.Messages;
 
-public sealed record BankFetchedEvent(
+public sealed record BankFetchedResponse(
     Guid MessageId,
     DateTimeOffset CreatedAt,
     string Bic,
@@ -11,4 +11,4 @@ public sealed record BankFetchedEvent(
     string? Address,
     string? Status,
     bool Found,
-    string? Error = null) : IEvent;
+    string? Error = null) : IMessage;

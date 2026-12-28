@@ -1,8 +1,8 @@
 using PL.Dadata.Contracts.Messaging;
 
-namespace PL.Dadata.Contracts.Events;
+namespace PL.Dadata.Contracts.Messages;
 
-public sealed record BalanceFetchedEvent(
+public sealed record BalanceFetchedResponse(
     Guid MessageId,
     DateTimeOffset CreatedAt,
     string AccountId,
@@ -10,4 +10,4 @@ public sealed record BalanceFetchedEvent(
     string? Currency,
     DateTimeOffset? AsOf,
     bool Found,
-    string? Error = null) : IEvent;
+    string? Error = null) : IMessage;

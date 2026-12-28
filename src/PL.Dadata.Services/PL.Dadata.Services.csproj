@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PL.Dadata.Domain\PL.Dadata.Domain.csproj" />
+    <ProjectReference Include="..\PL.Dadata.Contracts\PL.Dadata.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

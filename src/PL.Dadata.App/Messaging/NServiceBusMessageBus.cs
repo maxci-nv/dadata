@@ -3,13 +3,14 @@ using PL.Dadata.Domain.Abstractions;
 
 namespace PL.Dadata.App.Messaging;
 
-public sealed class NServiceBusMessageBus : IMessageBus
+public sealed class NServiceBusMessageBus : IMessageBus, IMessageBusBinder
 {
     private IMessageHandlerContext? _context;
 
-    public void Bind(IMessageHandlerContext context)
+    public void Bind(object context)
     {
-        _context = context;
+        _context = context as IMessageHandlerContext
+            ?? throw new ArgumentException("Ожидался IMessageHandlerContext.", nameof(context));
     }
 
     public Task ReplyAsync<T>(T message, CancellationToken cancellationToken = default)

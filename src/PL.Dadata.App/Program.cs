@@ -6,7 +6,7 @@ using PL.Dadata.Domain.Options;
 using PL.Dadata.Infrastructure;
 using PL.Dadata.Services;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<IValidateOptions<RabbitMqOptions>, RabbitMqOptionsValidator>();
 
@@ -16,29 +16,20 @@ builder.Services
     .Bind(rabbitSection)
     .ValidateOnStart();
 
-var rabbitMqOptions = rabbitSection.Get<RabbitMqOptions>() ?? new RabbitMqOptions();
-
-var endpointConfiguration = new EndpointConfiguration("PL.Dadata.App");
-endpointConfiguration.UseSerialization<SystemJsonSerializer>();
-
-var transport = new RabbitMQTransport(
-    RoutingTopology.Conventional(QueueType.Quorum, useDurableEntities: true),
-    $"host={rabbitMqOptions.HostName};port={rabbitMqOptions.Port};username={rabbitMqOptions.UserName};password={rabbitMqOptions.Password};virtualhost={rabbitMqOptions.VirtualHost}");
-
-endpointConfiguration.UseTransport(transport);
-endpointConfiguration.EnableInstallers();
-
-var conventions = endpointConfiguration.Conventions();
-conventions.DefiningCommandsAs(type => type.Namespace != null && type.Namespace.Contains(".Contracts.Commands"));
-conventions.DefiningMessagesAs(type => type.Namespace != null && type.Namespace.Contains(".Contracts.Messages"));
-
-builder.UseNServiceBus(endpointConfiguration);
+builder.Host.UseNServiceBus(context => NServiceBusEndpointFactory.Create(context.Configuration));
 
 builder.Services.AddScoped<NServiceBusMessageBus>();
 builder.Services.AddScoped<IMessageBus>(sp => sp.GetRequiredService<NServiceBusMessageBus>());
+builder.Services.AddScoped<IMessageBusBinder>(sp => sp.GetRequiredService<NServiceBusMessageBus>());
 
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddControllers();
 
-var host = builder.Build();
-host.Run();
+var app = builder.Build();
+
+app.MapControllers();
+
+app.Run();
+
+public partial class Program { }

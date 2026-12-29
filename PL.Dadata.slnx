@@ -6,4 +6,8 @@
     <Project Path="src/PL.Dadata.Infrastructure/PL.Dadata.Infrastructure.csproj" />
     <Project Path="src/PL.Dadata.Services/PL.Dadata.Services.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PL.Dadata.IntegrationTests/PL.Dadata.IntegrationTests.csproj" />
+    <Project Path="tests/PL.Dadata.UnitTests/PL.Dadata.UnitTests.csproj" />
+  </Folder>
 </Solution>
